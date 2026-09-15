@@ -1,0 +1,63 @@
+{% extends 'kreka1/base.html' %}
+
+{% block title %}Status Opreme{% endblock %}
+
+{% block content %}
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card shadow">
+            <div class="card-header bg-danger text-white">
+                <h4 class="mb-0">Istekla Radna Oprema</h4>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">Datum provjere: <strong>{{ danas|date:"d.m.Y." }}</strong></p>
+
+                {% if istekla_oprema %}
+                    <div class="table-responsive">
+                        <table class="table table-hover table-striped">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Radnik</th>
+                                    <th>Vrsta Opreme</th>
+                                    <th>Datum Zaduženja</th>
+                                    <th>Datum Razduženja</th>
+                                    <th>Rok trajanja</th>
+                                    <th>Status</th>
+                                    <th>Akcija</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for oprema in istekla_oprema %}
+                                <tr>
+                                    <td>{{ oprema.radni_broj.ime }} {{ oprema.radni_broj.prezime }}</td>
+                                    <td>{{ oprema.get_vrsta_opreme_display }}</td>
+                                    <td>{{ oprema.datum_zaduzenja|date:"d.m.Y." }}</td>
+                                    <td>{{ oprema.datum_razduzenja|date:"d.m.Y." }}</td>
+                                    <td>{{ oprema.rok_trajanja}} mjeseci</td>
+                                    <td><span class="badge bg-danger">{{ oprema.status }}</span></td>
+                                    <td>
+                                        <a href="{% url 'obrisi_zaduzenje_opreme' oprema.id %}"
+                                           class="btn btn-sm btn-outline-danger"
+                                           onclick="return confirm('Da li ste sigurni da želite obrisati ovo zaduženje?')">
+                                            Obriši
+                                        </a>
+                                    </td>
+                                </tr>
+                                <a href="{% url 'istekla_oprema_pdf' %}" class="btn btn-danger">
+                                {% endfor %}
+                            </tbody>
+                        </table>
+
+    Preuzmi PDF
+</a>
+                    </div>
+                {% else %}
+                    <div class="alert alert-success" role="alert">
+                        <strong>Odlično!</strong> Nema istekle opreme.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

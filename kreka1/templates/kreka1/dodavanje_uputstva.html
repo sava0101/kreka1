@@ -1,0 +1,24 @@
+{% extends 'kreka1/base.html' %}
+{% block title %} Dodavanje Uputstva {% endblock %}
+{% block content %}
+    <form method="post">
+        {% csrf_token %}
+        {{ forma.as_p }}
+        {%if greske%}
+        {%for greska in greske%}
+        {{ greska }}
+        {%endfor%}
+        {%endif%}
+        <button type="submit">Dodaj Uputstvo</button>
+    </form>
+    <h2><strong> SPISAK SVIH VAŽEĆIH TEHNIČKIH UPUTSTAVA: </strong></h2>
+    <ul>
+{% for uputstvo, broj in sva_uputstva %}
+    <li>
+        <strong>{{uputstvo.naziv_uputstva}}.</strong>
+        Uputstvo izdato dana {{uputstvo.datum_uputstva|date:"d.m.Y."}} godine.
+        Potpisalo ga je {{broj}} radnika.
+    </li>
+{% endfor %}
+    </ul>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends 'kreka1/base.html' %}
+{% block title %} Podijeli Uputstva {% endblock %}
+{% block content %}
+    <form method="post">
+        {% csrf_token %}
+        {{ forma.as_p }}
+        {%if greske%}
+        {%for greska in greske%}
+        {{ greska }}
+        {%endfor%}
+        {%endif%}
+        <button type="submit">Dodaj radniku uputstvo</button>
+    </form>
+<br> <br> <br>
+{% if uputstva_podaci %}
+{% for data in uputstva_podaci %}
+{{forloop.counter}}. Uputstvo "<strong>{{ data.uputstvo.naziv_uputstva }}</strong>" pod šifrom
+"{{ data.uputstvo.sifra_uputstva }}" izdato dana <strong>{{ data.uputstvo.datum_uputstva|date:"d.m.Y." }}</strong>
+<br>Uputstvo primilo: <strong>{{ data.broj_primili }}</strong> radnika
+<br><br>
+Uputstvo nije primio:
+<ul>
+{% for radnik in data.nije_primilo %}
+    <li>{{ radnik.ime }} {{ radnik.prezime }}</li>
+{% endfor %}
+</ul>
+<br>
+{% endfor %}
+{% endif %}
+<a href="{% url 'nepotpisana_uputstva_pdf' %}" class="btn btn-danger">GENERIŠI PDF</a>
+{% endblock %}

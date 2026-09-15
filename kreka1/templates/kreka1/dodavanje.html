@@ -1,0 +1,15 @@
+{% extends 'kreka1/base.html' %}
+
+{% block title %} Dodavanje radnika {% endblock %}
+{% block content %}
+    <form method="post">
+        {% csrf_token %}
+        {{ forma.as_p }}
+        {%if greske%}
+        {%for greska in greske%}
+        {{ greska }}
+        {%endfor%}
+        {%endif%}
+        <button type="submit">Dodaj radnika</button>
+    </form>
+{% endblock %}
