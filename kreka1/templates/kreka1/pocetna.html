@@ -81,7 +81,7 @@
                     {% for radnik in kontrolni_radnici %}
                     <li class="list-group-item d-flex align-items-center py-2">
                         <span class="badge bg-danger me-2">•</span>
-                        <span class="fw-medium">{{ radnik.ime }} {{ radnik.prezime }}</span>
+                        <span class="fw-medium">{{ radnik.ime }} {{ radnik.prezime }} na radnom mjestu {{ radnik.get_radno_mjesto_display }}</span>
                     </li>
                     {% empty %}
                     <li class="list-group-item text-success text-center py-3">

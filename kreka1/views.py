@@ -27,22 +27,23 @@ except:
 def pocetna(request):
     today=datetime.date.today()
     radnasnaga_sistematizacija = {
-        "ukupno": 143,
+        "ukupno": 225,
         "rukovodilac_sluzbe": 1,
         "strucni_saradnik": 1,
         "referent_sluzbe":1,
-        "poslovodja": 2,
-        "nadzornik": 4,
-        "palioc": 8,
-        "kopacI": 25,
-        "kopacII": 30,
-        "pomocnik_kopaca": 20,
-        "kombajnista": 6,
-        "rguigr": 15,
-        "nk_radnik": 10,
-        "rukovaoc_vitla": 5,
-        "rukovaoc_sarfa": 6,  # 6 predviđenih
-        "brigadir_dopreme": 11,
+        "poslovodja": 1,
+        "nadzornik": 5,
+        "palioc": 22,
+        'izdavac': 2,
+        "kopacI": 40,
+        "kopacII": 40,
+        "pomocnik_kopaca": 33,
+        "kombajnista": 4,
+        "rguigr": 42,
+        "nk_radnik": 20,
+        "rukovaoc_vitla": 4,
+        "rukovaoc_sarfa": 6,
+        "brigadir_dopreme": 3,
 
     }
     radnasnaga_ukupno = {
@@ -55,6 +56,7 @@ def pocetna(request):
         "poslovodja": Radnik.objects.filter(radno_mjesto="poslovodja").count(),
         "nadzornik": Radnik.objects.filter(radno_mjesto="nadzornik").count(),
         "palioc": Radnik.objects.filter(radno_mjesto="palioc").count(),
+        "izdavac": Radnik.objects.filter(radno_mjesto="izdavac").count(),
         "kopacI": Radnik.objects.filter(radno_mjesto="kopacI").count(),
         "kopacII": Radnik.objects.filter(radno_mjesto="kopacII").count(),
         "pomocnik_kopaca": Radnik.objects.filter(
@@ -75,7 +77,7 @@ def pocetna(request):
     }
 
     nazivi = dict(Radnik._meta.get_field("radno_mjesto").choices)
-    sistematizacija_ukupno = radnasnaga_sistematizacija.pop("ukupno", 143)
+    sistematizacija_ukupno = radnasnaga_sistematizacija.pop("ukupno", 225)
     stvarno_ukupno = radnasnaga_ukupno.pop("ukupno", Radnik.objects.count())
     spakovani_podaci = zip(
         nazivi.values(), radnasnaga_sistematizacija.values(), radnasnaga_ukupno.values()
@@ -90,7 +92,7 @@ def pocetna(request):
 
     kontrolni_radnici = Radnik.objects.filter(
         Q(kontrolni_ispit_datum__isnull=True)
-        | Q(kontrolni_ispit_datum__gt= today + timedelta(days=365))
+        | Q(kontrolni_ispit_datum__lt= today - timedelta(days=365))
     )
 
     forma=IzaberiRadnikaForm()
@@ -119,6 +121,7 @@ def dodavanje(request):
             greske = forma.errors
             return render(request, 'kreka1/dodavanje.html', context={'forma':forma, 'greske':greske})
     return render(request, 'kreka1/dodavanje.html', context={'forma':forma})
+
 def radna_oprema(request):
 
     radnici = Radnik.objects.all()
@@ -420,6 +423,6 @@ def nepotpisana_uputstva_pdf(request):
     buffer.seek(0)
     response = HttpResponse(buffer, content_type="application/pdf")
     response["Content-Disposition"] = (
-        f'attachment; filename="istekla oprema {today.date()}.pdf"'
+        f'attachment; filename="Nepotpisana_uputstva_{today.date()}.pdf"'
     )
     return response

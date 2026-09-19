@@ -24,6 +24,7 @@ class Radnik(models.Model):
         ('poslovodja', 'Poslovođa službe za proizvodnju'),
         ('nadzornik', 'Nadzornik službe za proizvodnju'),
         ('palioc', 'Palilac mina-lagumaš'),
+        ('izdavac', 'Izdavač i dopremač eksploziva'),
         ('kopacI', 'Kopač I'),
         ('kopacII', 'Kopač II'),
         ('pomocnik_kopaca', 'Pomoćnik kopača'),
@@ -75,8 +76,7 @@ class RadnaOprema(models.Model):
     ]
     radni_broj= models.ForeignKey(Radnik, on_delete=models.CASCADE, related_name='zaduzena_oprema')
     vrsta_opreme=models.CharField(choices=(('sljem', 'Sljem'), ('cizme', 'Cizme'),('prsluk', 'Prsluk'),
-                                           ('odijelo','Odijelo'),('majica','Majica'),
-                                           ('opasac','Opasac')),blank=False,null=False)
+                                           ('odijelo','Odijelo'),('opasac','Opasac')),blank=False,null=False)
     datum_zaduzenja=models.DateField(blank=False, null=False)
     datum_razduzenja=models.DateField(blank=False, null=False)
     rok_trajanja=models.FloatField(default=0,blank=False,null=False)
@@ -96,19 +96,25 @@ class RadnaOprema(models.Model):
             else:
                 self.rok_trajanja = 12
         if self.vrsta_opreme == 'odijelo':
-            if self.radni_broj.radno_mjesto == 'rukovodilac_sluzbe' or self.radni_broj.radno_mjesto == 'poslovodja':
-                self.rok_trajanja = 9
-            else:
+            if self.radni_broj.radno_mjesto == 'izdavac':
+                self.rok_trajanja = 16
+            elif self.radni_broj.radno_mjesto == ('rukovodilac_sluzbe','palioc','nadzornik','strucni_saradnik'):
                 self.rok_trajanja = 12
-        if self.vrsta_opreme == 'majica':
-            if self.radni_broj.radno_mjesto == 'rukovodilac_sluzbe' or self.radni_broj.radno_mjesto == 'poslovodja':
-                self.rok_trajanja = 9
+            elif self.radni_broj.radno_mjesto == ('rguigr'):
+                self.rok_trajanja = 11
+            elif self.radni_broj.radno_mjesto == ('rukovaoc_vitla','brigadir_dopreme','rukovaoc_sarfa'):
+                self.rok_trajanja = 10
+            elif self.radni_broj.radno_mjesto == ('referent_sluzbe'):
+                self.rok_trajanja = None
             else:
-                self.rok_trajanja = 12
+                self.rok_trajanja = 9
         if self.vrsta_opreme == 'prsluk':
-            self.rok_trajanja = 36
+            if self.radni_broj.radno_mjesto == ('kopacI','kopacI','pomocnik_kopaca'):
+                self.rok_trajanja = 36
+            else:
+                self.rok_trajanja = 48
         if self.vrsta_opreme == 'opasac':
-            self.rok_trajanja = 60
+            self.rok_trajanja = 48
         # Pri spremanju u bazu na ovaj način postavljam rok trajanja zadužene opreme u mjesecima
         if self.vrsta_opreme:
             self.datum_razduzenja = self.datum_zaduzenja + timedelta(days=int(self.rok_trajanja * 30))

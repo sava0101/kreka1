@@ -20,7 +20,7 @@
             <strong>{{forloop.counter}}. {{ radnik.ime }} {{ radnik.prezime }}</strong> je zadužio:
             <ul>
             {% for oprema in radnik.zaduzena_oprema.all %}
-                <li>{{ oprema.vrsta_opreme }} - zaduženo: {{ oprema.datum_zaduzenja }}, ističe: {{ oprema.datum_razduzenja }}</li>
+                <li>{{ oprema.get_vrsta_opreme_display }} - zaduženo: {{ oprema.datum_zaduzenja|date:"d.m.Y." }}, ističe: {{ oprema.datum_razduzenja|date:"d.m.Y." }}</li>
             {% endfor %}
             </ul>
         </li>

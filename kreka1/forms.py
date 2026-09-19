@@ -72,7 +72,7 @@ class RadnikForm(forms.ModelForm):
             self.add_error('maticna_smjena', "Matična smjena je obavezno polje!")
         if not status:
             self.add_error('status', "Status je obavezno polje!")
-        if kontrolni_ispit_datum and kontrolni_ispit_datum.year < 1900:
+        if kontrolni_ispit_datum and kontrolni_ispit_datum.year < 2020:
             self.add_error('kontrolni_ispit_datum', "Datum kontrolnog ispita nije validan!")
         if strucni_ispit not in ['da', 'ne']:
             self.add_error('strucni_ispit', "Stručni ispit mora biti 'da' ili 'ne'!")
@@ -82,6 +82,8 @@ class RadnikForm(forms.ModelForm):
             self.add_error('broj_disciplinskih', "Broj disciplinskih prekršaja ne može biti negativan!")
         if broj_povreda and broj_povreda < 0:
             self.add_error('broj_povreda', "Broj povreda ne može biti negativan!")
+        if radno_mjesto == 'nk_radnik'and kontrolni_ispit_datum:
+                self.add_error('kontrolni_ispit_datum','NK radnik ne može podlijegati kontrolnom ispitivanju!')
 
         return cleaned_data
 class RadnaOpremaForm(forms.ModelForm):
@@ -102,7 +104,7 @@ class RadnaOpremaForm(forms.ModelForm):
         vrsta_opreme=cleaned_data.get('vrsta_opreme')
         datum_zaduzenja=cleaned_data.get('datum_zaduzenja')
         postojeca_oprema=RadnaOprema.objects.filter(radni_broj=radni_broj,
-                                            vrsta_opreme=vrsta_opreme).first()
+                                                    vrsta_opreme=vrsta_opreme).first()
         if postojeca_oprema:
             self.add_error('radni_broj', 'Radnik je već zadužen')
 
@@ -134,6 +136,7 @@ class PrimljenoUputstvoForm(forms.ModelForm):
     def clean(self):
         cleaned_data = super().clean()
         datum_primanja = self.cleaned_data.get('datum_primanja')
+
         today = datetime.date.today()
         if datum_primanja > today:
             self.add_error('datum_primanja', "Datum primanja ne može biti u budućnosti!")
@@ -146,4 +149,8 @@ class PrimljenoUputstvoForm(forms.ModelForm):
         if datum_primanja < datum_uputstva:
             self.add_error('datum_primanja', f"Radnik {radnik.ime} nije mogao zadužiti Uputstvo"
                                              " prije nego što je izašlo! ")
+        if radnik is None:
+            self.add_error('radnik', "Radnik nije odabran!")
+        if PrimljenoUputstvo.objects.filter(uputstvo=uputstvo, radnik=radnik):
+            self.add_error('radnik', "Radnik je već zadužen za ovo uputstvo!")
         return cleaned_data
