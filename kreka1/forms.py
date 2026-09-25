@@ -26,7 +26,6 @@ class RadnikForm(forms.ModelForm):
         }
     def clean(self):
         cleaned_data=super().clean()
-
         ime = self.cleaned_data.get('ime')
         ime_oca = self.cleaned_data.get('ime_oca')
         prezime = self.cleaned_data.get('prezime')
@@ -110,6 +109,13 @@ class RadnaOpremaForm(forms.ModelForm):
 
         if datum_zaduzenja  > today:
             self.add_error('datum_zaduzenja', "Datum zaduženja ne može biti u budućnosti!")
+            # Validacija mantila
+        if (vrsta_opreme == 'mantil' and radni_broj and
+                radni_broj.radno_mjesto not in ['rukovodilac_sluzbe', 'strucni_saradnik', 'referent_sluzbe',
+                                                'poslovodja']):
+            self.add_error('vrsta_opreme', 'Mantili nisu dostupni za ova radna mjesta!')
+        if (vrsta_opreme and radni_broj and radni_broj.radno_mjesto=='referent_sluzbe'):
+            self.add_error('vrsta_opreme', 'Referent sluzbe ne zadužuje opremu!')
         return cleaned_data
 
 class UputstvaForm(forms.ModelForm):
@@ -126,6 +132,7 @@ class UputstvaForm(forms.ModelForm):
         if datum_uputstva > today:
             self.add_error('datum_uputstva', "Datum uputstva ne može biti u budućnosti!")
         return cleaned_data
+
 class PrimljenoUputstvoForm(forms.ModelForm):
     class Meta:
         model = PrimljenoUputstvo

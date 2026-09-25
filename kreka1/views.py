@@ -320,7 +320,7 @@ def preuzmi_pdf_radnika(request, radnik_id):
     counter = 1
     for oprema in radnik.zaduzena_oprema.all():
         p.setFont("CustomFont", 10)
-        p.drawString(2 * cm, y, f"{counter}. {oprema.vrsta_opreme} zadužio je {oprema.datum_zaduzenja.strftime('%d.%m.%Y.')} ")
+        p.drawString(2 * cm, y, f"{counter}. {oprema.get_vrsta_opreme_display()} zadužio je {oprema.datum_zaduzenja.strftime('%d.%m.%Y.')} ")
         y -= 0.6 * cm
         counter += 1
 
