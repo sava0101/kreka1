@@ -37,7 +37,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'kreka1.apps.Kreka1Config',
+    'kreka2.apps.Kreka2Config',
 ]
 
 MIDDLEWARE = [

@@ -1,0 +1,81 @@
+{% extends 'kreka1/base.html' %}
+
+{% block title %}Detalji o radniku{% endblock %}
+
+{% block content %}
+<h1>Detalji o radniku</h1>
+
+<!-- Prva sekcija: Osnovni podaci -->
+<section>
+    <h2>Osnovni podaci</h2>
+    <p><strong>Ime:</strong> {{ radnik.ime }}</p>
+    <p><strong>Ime oca:</strong> {{ radnik.ime_oca }}</p>
+    <p><strong>Prezime:</strong> {{ radnik.prezime }}</p>
+    <p><strong>Datum rođenja:</strong> {{ radnik.datum_rodjenja }}</p>
+    <p><strong>Adresa:</strong> {{ radnik.adresa }}</p>
+    <p><strong>Mjesto stanovanja:</strong> {{ radnik.mjesto_stanovanja }}</p>
+    <p><strong>Telefon:</strong> {{ radnik.telefon }}</p>
+    <p><strong>Radni broj:</strong> {{ radnik.radni_broj }}</p>
+    <p><strong>Datum zaposlenja:</strong> {{ radnik.datum_zaposlenja }}</p>
+    <p><strong>Radno mjesto:</strong> {{ radnik.radno_mjesto }}</p>
+    <p><strong>Matična smjena:</strong> {{ radnik.maticna_smjena }}</p>
+    <p><strong>Status:</strong> {{ radnik.status }}</p>
+    <p><strong>Kontrolni ispit (datum):</strong> {{ radnik.kontrolni_ispit_datum }}</p>
+    <p><strong>Stručni ispit:</strong> {{ radnik.strucni_ispit }}</p>
+    <p><strong>Stručni ispit (datum):</strong> {{ radnik.strucni_ispit_datum }}</p>
+    <p><strong>Strojarski ispit:</strong> {{ radnik.strojarski_ispit }}</p>
+    <p><strong>Strojarski ispit (datum):</strong> {{ radnik.strojarski_ispit_datum }}</p>
+    <p><strong>Osposobljen za radno mjesto:</strong> {{ radnik.osposobljen_za_radno_mjesto }}</p>
+    <p><strong>Član čete za spašavanje:</strong> {{ radnik.clan_cete_za_spasavanje }}</p>
+    <p><strong>Broj disciplinskih:</strong> {{ radnik.broj_disciplinskih }}</p>
+    <p><strong>Broj povreda:</strong> {{ radnik.broj_povreda }}</p>
+</section>
+
+<hr>
+
+<!-- Druga sekcija: Podaci o radnoj opremi -->
+<section>
+    <h2>Podaci o radnoj opremi</h2>
+    {% if radnik.zaduzena_oprema.all %}
+    <ul>
+        {% for oprema in radnik.zaduzena_oprema.all %}
+        <li>
+            <p><strong>Vrsta opreme:</strong> {{ oprema.vrsta_opreme }}</p>
+            <p><strong>Datum zaduženja:</strong> {{ oprema.datum_zaduzenja|date:"d.m.Y." }}</p>
+            <p><strong>Datum razduženja:</strong> {{ oprema.datum_razduzenja|date:"d.m.Y." }}</p>
+            <p><strong>Rok trajanja:</strong> {{ oprema.rok_trajanja }} mjeseci</p>
+        </li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <p>Ovaj radnik nema zadužene radne opreme.</p>
+    {% endif %}
+</section>
+
+<!-- Treća sekcija: Podaci o tehničkim uputstvima -->
+<section>
+    <h2>Podaci o tehničkim uputstvima </h2>
+{% if radnik.zaduzeni_radnik.all %}
+<p><strong>{{radnik.ime}} zadužio je sljedeća radna uputstva:</strong></p>
+<ul>
+    {% for primljeno in radnik.zaduzeni_radnik.all %}
+    <li>
+        <strong>{{ primljeno.uputstvo.naziv_uputstva }}</strong>
+        dana {{ primljeno.datum_primanja|date:"d.m.Y." }}
+    </li>
+    {% endfor %}
+</ul>
+{% else %}
+<p>Ovaj radnik nema zaduženih radnih uputstava.</p>
+{% endif %}
+</section>
+
+<a href="{% url 'preuzmi_pdf' radnik.id %}" class="btn btn-danger">
+    Preuzmi PDF
+</a>
+
+<a href="{% url 'obrisi_radnika' radnik.id %}" class="btn btn-danger">
+    Obriši radnika
+</a>
+
+{% endblock %}
